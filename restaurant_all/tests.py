@@ -5,7 +5,14 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from restaurant_all.models import CartItem, ClientProfile, Dish, DishRating, Order
+from restaurant_all.models import (
+    CartItem,
+    ClientProfile,
+    Dish,
+    DishRating,
+    Order,
+    OrderItem,
+)
 
 
 class AuthenticationFlowTests(TestCase):
@@ -139,6 +146,50 @@ class AuthenticationFlowTests(TestCase):
         response = self.client.post(delete_url, {"post": "yes"})
         self.assertRedirects(response, changelist_url)
         self.assertFalse(DishRating.objects.filter(pk=rating.pk).exists())
+
+    def test_admin_can_view_user_orders_and_order_items(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username="Admin",
+            email="admin@example.com",
+            password="B0b!C4t#R8v$M2x",
+        )
+        guest = get_user_model().objects.create_user(
+            username="guest@example.com",
+            email="guest@example.com",
+            password="B0b!C4t#R8v$M2x",
+        )
+        dish = Dish.objects.create(
+            name="Вареники",
+            description="З картоплею",
+            price="95.00",
+        )
+        order = Order.objects.create(
+            user=guest,
+            customer_name="Галина Іваненко",
+            phone="+380501234567",
+            address="вул. Соборна, 12",
+            payment_method="card",
+            comment="Дзвонити перед доставкою",
+            total_price="190.00",
+        )
+        OrderItem.objects.create(
+            order=order,
+            dish=dish,
+            quantity=2,
+            unit_price="95.00",
+        )
+        self.client.force_login(admin_user)
+
+        changelist_url = reverse("admin:restaurant_all_order_changelist")
+        response = self.client.get(changelist_url)
+        self.assertContains(response, "Галина Іваненко")
+        self.assertContains(response, "+380501234567")
+
+        change_url = reverse("admin:restaurant_all_order_change", args=[order.pk])
+        response = self.client.get(change_url)
+        self.assertContains(response, "Вареники")
+        self.assertContains(response, "Дзвонити перед доставкою")
+        self.assertContains(response, "вул. Соборна, 12")
 
     def test_admin_login_requires_superuser(self):
         get_user_model().objects.create_user(

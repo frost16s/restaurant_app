@@ -400,6 +400,15 @@ def reorder_order(request, order_id):
 
 
 @login_required
+@require_POST
+def delete_order(request, order_id):
+    order = get_object_or_404(Order, pk=order_id, user=request.user)
+    order.delete()
+    messages.success(request, "Замовлення видалено з історії.")
+    return redirect("order_history")
+
+
+@login_required
 def raiting_page(request):
     user = request.user
     selected_rating = request.GET.get("rating", "")

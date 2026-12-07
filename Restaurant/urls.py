@@ -52,6 +52,11 @@ urlpatterns = [
         views.reorder_order,
         name='reorder_order',
     ),
+    path(
+        'order-history/delete/<int:order_id>/',
+        views.delete_order,
+        name='delete_order',
+    ),
     path('raiting/', views.raiting_page, name='raiting'),
     path('raiting/comment/', views.comment_dish, name='comment_dish'),
     path('raiting/comment/<int:dish_id>/', views.comment_dish, name='comment_dish_for'),

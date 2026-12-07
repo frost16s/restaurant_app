@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Історія замовлень — Restaurant</title>
-    <link rel="stylesheet" href="{% static 'restaurant_all/style.css' %}?v=12">
+    <link rel="stylesheet" href="{% static 'restaurant_all/style.css' %}?v=13">
 </head>
 <body class="home-page">
     <main class="destination-page">
@@ -50,10 +50,22 @@
 
                             <div class="order-history-footer">
                                 <strong>{{ order.total_price }} ₴</strong>
-                                <form method="post" action="{% url 'reorder_order' order.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="order-reorder-button">Замовити ще раз</button>
-                                </form>
+                                <div class="order-history-actions">
+                                    <form method="post" action="{% url 'reorder_order' order.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="order-reorder-button">Замовити ще раз</button>
+                                    </form>
+                                    <form method="post" action="{% url 'delete_order' order.id %}">
+                                        {% csrf_token %}
+                                        <button
+                                            type="submit"
+                                            class="order-delete-button"
+                                            onclick="return confirm('Видалити замовлення №{{ order.id }} з історії?');"
+                                        >
+                                            Видалити
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </article>
                     {% endfor %}

@@ -1181,6 +1181,28 @@ details.rating-picker[open] > summary.rating-picker-button::after {
 .order-reorder-button:hover {
     background: #874126;
 }
+.order-history-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.order-history-actions form {
+    margin: 0;
+}
+.order-delete-button {
+    width: auto;
+    min-width: 120px;
+    margin: 0;
+    padding: 11px 18px;
+    border: 1px solid #a33b32;
+    border-radius: 10px;
+    background: transparent;
+    color: #a33b32;
+    cursor: pointer;
+}
+.order-delete-button:hover {
+    background: #f9ece9;
+}
 @media (max-width: 720px) {
     .home-shell,
     .destination-page {
@@ -1215,6 +1237,22 @@ details.rating-picker[open] > summary.rating-picker-button::after {
     .checkout-layout,
     .checkout-form-grid {
         grid-template-columns: 1fr;
+    }
+    .order-history-header,
+    .order-history-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .order-history-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .order-history-actions form,
+    .order-history-actions button {
+        flex: 1 1 150px;
+    }
+    .order-history-actions button {
+        width: 100%;
     }
 }
 

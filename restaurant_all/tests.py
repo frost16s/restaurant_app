@@ -730,6 +730,48 @@ class AuthenticationFlowTests(TestCase):
         self.assertEqual(repeated_order.total_price, Decimal("120.00"))
         self.assertEqual(repeated_order.items.get(dish=dish).quantity, 1)
 
+    def test_order_history_can_delete_only_own_order(self):
+        self.client.post("/", self.registration_data)
+        user = get_user_model().objects.get(email="ada@example.com")
+        own_order = Order.objects.create(
+            user=user,
+            customer_name="Ada Lovelace",
+            phone="+380501234567",
+            address="вул. Хрещатик 1, 5",
+            total_price=Decimal("120.00"),
+        )
+
+        other_user = get_user_model().objects.create_user(
+            username="other@example.com",
+            email="other@example.com",
+            password="B0b!C4t#R8v$M2x",
+        )
+        other_order = Order.objects.create(
+            user=other_user,
+            customer_name="Інший клієнт",
+            phone="+380501111111",
+            address="вул. Інша 2",
+            total_price=Decimal("90.00"),
+        )
+
+        history_response = self.client.get(reverse("order_history"))
+        self.assertContains(history_response, reverse("delete_order", args=[own_order.pk]))
+
+        delete_response = self.client.post(
+            reverse("delete_order", args=[own_order.pk]),
+            follow=True,
+        )
+        self.assertRedirects(delete_response, reverse("order_history"))
+        self.assertContains(delete_response, "Замовлення видалено з історії.")
+        self.assertFalse(Order.objects.filter(pk=own_order.pk).exists())
+        self.assertTrue(Order.objects.filter(pk=other_order.pk).exists())
+
+        foreign_delete_response = self.client.post(
+            reverse("delete_order", args=[other_order.pk]),
+        )
+        self.assertEqual(foreign_delete_response.status_code, 404)
+        self.assertTrue(Order.objects.filter(pk=other_order.pk).exists())
+
     def test_registration_rejects_mismatched_passwords(self):
         data = self.registration_data | {"password_confirm": "different"}
         response = self.client.post("/", data)
